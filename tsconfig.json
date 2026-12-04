@@ -13,7 +13,10 @@
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
     "types": ["vitest/globals", "@testing-library/jest-dom/vitest", "vite/client", "node"],
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "usestatetransition": ["./src/index.ts"]
+    }
   },
   "include": ["src", "site", "*.config.ts"]
 }
