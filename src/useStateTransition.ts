@@ -10,9 +10,8 @@ import {
   StaticTransitionRequest,
   DispatchFunction
 } from './types';
-import debug from 'debug';
 
-const log = debug('useStateTransition');
+const createKey = (from: BaseStateType, to: BaseStateType) => JSON.stringify([from, to]);
 
 export const useStateTransition = <StateType extends BaseStateType>({
   initial,
@@ -22,13 +21,9 @@ export const useStateTransition = <StateType extends BaseStateType>({
   const [error, setError] = useState<Error | undefined>();
   const [transitionRequest, setTransitionRequest] = useState<TransitionRequest<StateType> | undefined>(undefined);
 
-  log('current state', state, 'error: ', error);
-
-  const createKey = (from: StateType, to: StateType) => JSON.stringify([from, to]);
-
   const flowHash: FlowHash<StateType> = useMemo(() => {
     const hash: FlowHash<StateType> = flows.reduce((hash: FlowHash<StateType>, flow) => {
-      const { from, to, on } = flow;
+      const { from, to } = flow;
       const fromList = Array.isArray(from) ? from : [from];
       const toList = Array.isArray(to) ? to : [to];
       fromList.forEach((from) =>
@@ -47,7 +42,6 @@ export const useStateTransition = <StateType extends BaseStateType>({
 
   const dispatch: Dispatch<StateType> = useCallback(
     (requiredState: StateType, data?: unknown) => {
-      log('dispatch', requiredState, data);
       setTransitionRequest({
         to: requiredState,
         data
@@ -58,7 +52,6 @@ export const useStateTransition = <StateType extends BaseStateType>({
 
   const dispatchFn: DispatchFunction<StateType> = useCallback(
     (requiredState: DispatchMapFunction<StateType>, data?: unknown) => {
-      log('dispatchFn', requiredState, data);
       setTransitionRequest({
         to: requiredState,
         data
@@ -69,7 +62,6 @@ export const useStateTransition = <StateType extends BaseStateType>({
 
   useEffect(() => {
     if (!transitionRequest) {
-      log('empty request - abandon');
       return setError(undefined);
     }
     const { to: requestedState, data: givenData } = transitionRequest;
@@ -79,7 +71,6 @@ export const useStateTransition = <StateType extends BaseStateType>({
       if (!mapped) {
         throw new Error('Dispatch map function returned no target state');
       }
-      log('mapped request', mapped);
       return mapped;
     };
 
@@ -89,10 +80,8 @@ export const useStateTransition = <StateType extends BaseStateType>({
         : (transitionRequest as StaticTransitionRequest<StateType>);
 
     if (to === state) {
-      log('pointless reques - abandon');
       return setError(undefined);
     }
-    log(`tranition from ${state} to ${to}`);
     const transitionKey = createKey(state, to);
     const transition = flowHash[transitionKey];
     if (!transition) {
@@ -101,11 +90,12 @@ export const useStateTransition = <StateType extends BaseStateType>({
     setError(undefined);
     const { on } = transition;
     if (!on) {
-      log(`no guard transition from ${state} to ${to}, update state`);
       return setState(to);
     }
-    log(`guard transition from ${state} to ${to}, update state`);
     on(to, setState, data);
+    // Run once per request. Re-running on every state change would replay
+    // the last request from the new state and report a false error.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transitionRequest]);
 
   return { state, dispatch, dispatchFn, error };

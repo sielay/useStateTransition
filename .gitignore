@@ -1,11 +1,5 @@
-# dependencies
-/node_modules
-
-# production
-/build
-
-# misc
+node_modules
+dist
+coverage
 .DS_Store
-
 *.log
-/coverage

@@ -16,27 +16,27 @@ Check the [tests example](./src/__tests__/example/useEditor.tsx).
 
 ```ts
 const { state, dispatch } = useStateTransition<EditorState>({
-    initial: EditorState.INIT,
-    flows: [
-      {
-        from: EditorState.INIT,
-        to: EditorState.READY,
-        on: (_, setState) => {
-          setState(scenario === "new" ? EditorState.NEW : EditorState.LOAD);
-        },
-      },
-      {
-        from: [EditorState.NEW, EditorState.LOAD],
-        to: EditorState.OPEN,
-      },
-    ],
-  });
+  initial: EditorState.INIT,
+  flows: [
+    {
+      from: EditorState.INIT,
+      to: EditorState.READY,
+      on: (_, setState) => {
+        setState(scenario === 'new' ? EditorState.NEW : EditorState.LOAD);
+      }
+    },
+    {
+      from: [EditorState.NEW, EditorState.LOAD],
+      to: EditorState.OPEN
+    }
+  ]
+});
 ```
 
 ## API
 
 ```ts
-const { state, dispatch, error } = useStateTransition<StateType>(options)
+const { state, dispatch, error } = useStateTransition<StateType>(options);
 ```
 
 ### state
@@ -97,13 +97,13 @@ You need to define the `initialValue` of the state and the flows.
 }
 ```
 
- * `from` defines the state you want to transition from; you can specify one or many states.
- * `to` defines the state you want to transition to; you can specify oen or many states.
- * `on` (optional)
-    * if absent the state machine will just allow transition
-    * if present it works like a guard, in the end you can specify which state you want to set. It won't trigger another guard or test, it will just update the sate.
-    * you have access to `data` passed, so you can update your other hooks.
-    * it happens in `useEffect`
+- `from` defines the state you want to transition from; you can specify one or many states.
+- `to` defines the state you want to transition to; you can specify oen or many states.
+- `on` (optional)
+  - if absent the state machine will just allow transition
+  - if present it works like a guard, in the end you can specify which state you want to set. It won't trigger another guard or test, it will just update the sate.
+  - you have access to `data` passed, so you can update your other hooks.
+  - it happens in `useEffect`
 
 ## License
 

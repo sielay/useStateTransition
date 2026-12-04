@@ -1,8 +1,5 @@
-/**
- * @jest-environment jsdom
- */
-import { waitFor } from '@testing-library/react';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react';
+import { vi } from 'vitest';
 import { useStateTransition } from '../useStateTransition';
 import { DispatchMapFunction } from '../types';
 
@@ -48,26 +45,30 @@ describe('useStateTransition', () => {
       expect(result.current.error).toBeFalsy();
     });
     it('Crashes on duplicate flows', () => {
-      const { result } = renderHook(() =>
-        useStateTransition<number>({
-          initial: 0,
-          flows: [
-            {
-              from: 0,
-              to: 1
-            },
-            {
-              from: [0, 1],
-              to: 1
-            },
-            {
-              from: 0,
-              to: 1
-            }
-          ]
-        })
-      );
-      expect(result.error).toBeTruthy();
+      // React logs the render error; keep the test output quiet.
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      expect(() =>
+        renderHook(() =>
+          useStateTransition<number>({
+            initial: 0,
+            flows: [
+              {
+                from: 0,
+                to: 1
+              },
+              {
+                from: [0, 1],
+                to: 1
+              },
+              {
+                from: 0,
+                to: 1
+              }
+            ]
+          })
+        )
+      ).toThrow('Duplicate state transition from 0 to 1');
+      consoleError.mockRestore();
     });
 
     it('Works with dispatch map functions', () => {
