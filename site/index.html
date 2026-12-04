@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>useStateTransition: a React hook that guards state transitions</title>
+    <meta
+      name="description"
+      content="A React hook for state machines that guard transitions, not states. Try the live demo. Works with React 17, 18, and 19."
+    />
+    <link rel="canonical" href="https://sielay.github.io/useStateTransition/" />
+    <link rel="help" type="text/plain" href="./llms.txt" title="llms.txt" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "useStateTransition",
+        "description": "A React hook for state machines that guard transitions, not states.",
+        "codeRepository": "https://github.com/sielay/useStateTransition",
+        "programmingLanguage": "TypeScript",
+        "runtimePlatform": "React",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://sielay.github.io/useStateTransition/",
+        "author": { "@type": "Person", "name": "Lukasz Sielski", "url": "https://sielay.com" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="./">useStateTransition</a>
+      <nav>
+        <a href="#demo">Demo</a>
+        <a href="#install">Install</a>
+        <a href="#api">API</a>
+        <a href="https://github.com/sielay/useStateTransition">GitHub</a>
+        <a href="https://www.npmjs.com/package/usestatetransition">npm</a>
+      </nav>
+    </header>
+    <main>
+      <h1>State machines that guard transitions</h1>
+      <p class="lede">
+        <code>useStateTransition</code> is a React hook. You list the moves that are allowed between states, and the
+        hook refuses the rest. A move can have a guard that decides what happens next.
+      </p>
+      <pre><code>npm install usestatetransition</code></pre>
+      <div class="features">
+        <div>
+          <h2>Transitions, not states</h2>
+          <p>Declare which moves are allowed. Any other move keeps the state and reports an error.</p>
+        </div>
+        <div>
+          <h2>Guards with data</h2>
+          <p>A guard receives the data you send and picks the next state, now, later, or never.</p>
+        </div>
+        <div>
+          <h2>Small</h2>
+          <p>No runtime dependencies. Types, ES module, and CommonJS builds. React 17, 18, and 19.</p>
+        </div>
+      </div>
+
+      <section id="demo">
+        <h2>Try it</h2>
+        <p>
+          This door runs on the hook. You can open, close, and lock it. Unlocking needs the code <code>1234</code>. Try
+          a move that is not allowed, such as locking an open door.
+        </p>
+        <div id="root" class="demo"><p class="muted-note">The demo needs JavaScript.</p></div>
+      </section>
+
+      <section>
+        <h2>The code behind the demo</h2>
+        <pre><code>import { useStateTransition } from 'usestatetransition';
+
+type Door = 'open' | 'closed' | 'locked';
+
+const { state, dispatch, error } = useStateTransition&lt;Door&gt;({
+  initial: 'closed',
+  flows: [
+    { from: 'closed', to: ['open', 'locked'] },
+    { from: 'open', to: 'closed' },
+    {
+      from: 'locked',
+      to: 'closed',
+      // A guard: unlock only with the right code.
+      on: (to, setState, code) =&gt; {
+        if (code === '1234') setState(to);
+      }
+    }
+  ]
+});
+
+dispatch('open');
+dispatch('closed', code); // the guard receives the code as data</code></pre>
+      </section>
+
+      <section id="install">
+        <h2>Install</h2>
+        <pre><code>npm install usestatetransition</code></pre>
+        <p>
+          React is a peer dependency, so the hook uses your app's copy of React 17, 18, or 19. The package needs Node.js
+          18 or later for server rendering and tests.
+        </p>
+      </section>
+
+      <section id="api">
+        <h2>API</h2>
+        <pre><code>const { state, dispatch, dispatchFn, error } = useStateTransition&lt;StateType&gt;({ initial, flows });</code></pre>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>initial</code></td>
+              <td>The first state. States are strings, numbers, or an enum.</td>
+            </tr>
+            <tr>
+              <td><code>flows</code></td>
+              <td>
+                The allowed transitions. Each flow has <code>from</code> and <code>to</code>, each a state or a list of
+                states, and an optional guard <code>on(requestedState, setState, data)</code>.
+              </td>
+            </tr>
+            <tr>
+              <td><code>state</code></td>
+              <td>The current state.</td>
+            </tr>
+            <tr>
+              <td><code>dispatch(state, data?)</code></td>
+              <td>
+                Requests a transition. A flow without a guard moves to the state. A flow with a guard calls it, and the
+                guard calls <code>setState</code>. A request that no flow allows sets <code>error</code>.
+              </td>
+            </tr>
+            <tr>
+              <td><code>dispatchFn(map, data?)</code></td>
+              <td>
+                Requests a transition that depends on the current state. <code>map(currentState, data)</code> returns
+                <code>{ to, data? }</code>.
+              </td>
+            </tr>
+            <tr>
+              <td><code>error</code></td>
+              <td>The error from the latest request, or <code>undefined</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+        <ul>
+          <li>A request for the current state does nothing.</li>
+          <li>The hook applies a request in an effect, so the new state appears on the next render.</li>
+          <li>The same <code>from</code> and <code>to</code> pair in two flows throws during render.</li>
+        </ul>
+        <p>
+          The <a href="https://github.com/sielay/useStateTransition#readme">README on GitHub</a> has the full reference.
+          For AI agents, read <a href="./llms.txt">llms.txt</a>.
+        </p>
+      </section>
+
+      <section class="support">
+        <h2>Free, and kept up to date</h2>
+        <p>
+          The hook is free and MIT licensed. If it saves you time, a coffee helps me keep it working with each new
+          React.
+        </p>
+        <p>
+          <a class="kofi" href="https://ko-fi.com/K3E32BRVZQ" target="_blank" rel="noopener">Support me on Ko-fi</a>
+        </p>
+      </section>
+    </main>
+    <footer class="bottom">
+      <p>
+        Made by <a href="https://sielay.com">Lukasz Sielski</a>. MIT licence. The demo on this page runs the hook from
+        this repository.
+      </p>
+      <p><a class="kofi" href="https://ko-fi.com/K3E32BRVZQ" target="_blank" rel="noopener">Support me on Ko-fi</a></p>
+    </footer>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

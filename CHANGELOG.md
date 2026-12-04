@@ -2,6 +2,8 @@
 
 ## 0.4.0
 
+- A website with a live demo, install notes, and an API summary, at
+  https://sielay.github.io/useStateTransition/
 - Works with React 17, 18, and 19. React is now a peer dependency, so your
   app's copy of React is the one the hook uses
 - Ships ES module and CommonJS builds with type definitions for both

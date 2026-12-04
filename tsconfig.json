@@ -12,8 +12,8 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["vitest/globals", "@testing-library/jest-dom/vitest"],
+    "types": ["vitest/globals", "@testing-library/jest-dom/vitest", "vite/client", "node"],
     "noEmit": true
   },
-  "include": ["src", "*.config.ts"]
+  "include": ["src", "site", "*.config.ts"]
 }

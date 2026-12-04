@@ -1,0 +1,265 @@
+:root {
+  --bg: #fbfaf7;
+  --fg: #1d1c1a;
+  --muted: #5f5b54;
+  --accent: #b4412f;
+  --code-bg: #f0ede6;
+  --line: #e2ddd3;
+  --ok: #2f7d4a;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161514;
+    --fg: #ecebe8;
+    --muted: #a8a39a;
+    --accent: #f08a6e;
+    --code-bg: #24221f;
+    --line: #34312c;
+    --ok: #6cc68b;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    17px/1.6 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+a {
+  color: var(--accent);
+}
+main,
+.top,
+.bottom {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: none;
+}
+.top nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.top nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.top nav a:hover {
+  color: var(--accent);
+}
+h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin: 2rem 0 1rem;
+}
+h2 {
+  font-size: 1.3rem;
+  margin: 2rem 0 0.5rem;
+}
+section {
+  scroll-margin-top: 1rem;
+}
+.lede {
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+code {
+  background: var(--code-bg);
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+pre {
+  background: var(--code-bg);
+  padding: 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+pre code {
+  padding: 0;
+  background: none;
+}
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+.features h2 {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+.features p {
+  margin: 0;
+  color: var(--muted);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.muted-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.bottom {
+  margin-top: 4rem;
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.kofi {
+  display: inline-block;
+  background: #5cb85c;
+  color: #fff;
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.kofi:hover {
+  background: #4cae4c;
+  color: #fff;
+}
+
+/* Demo */
+.demo {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+}
+.door-state {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1.2rem;
+}
+.door-state p {
+  margin: 0;
+}
+.door-icon {
+  display: inline-block;
+  width: 2.2rem;
+  height: 3.2rem;
+  border: 3px solid var(--fg);
+  border-radius: 4px 4px 0 0;
+  position: relative;
+  transition: background 0.2s;
+}
+.door-closed {
+  background: var(--code-bg);
+}
+.door-open {
+  background: transparent;
+  border-style: dashed;
+}
+.door-locked {
+  background: var(--accent);
+}
+.door-icon::after {
+  content: '';
+  position: absolute;
+  right: 0.3rem;
+  top: 50%;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: var(--fg);
+}
+.door-actions,
+.door-unlock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+.door button,
+.door input {
+  font: inherit;
+  padding: 0.35rem 0.8rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--code-bg);
+  color: var(--fg);
+}
+.door button {
+  cursor: pointer;
+  font-weight: 600;
+}
+.door button:hover {
+  border-color: var(--accent);
+}
+.door button:focus-visible,
+.door input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.door input {
+  width: 6rem;
+}
+.door-messages {
+  min-height: 2rem;
+  margin-top: 0.75rem;
+}
+.door-messages p {
+  margin: 0.25rem 0;
+}
+.door-error {
+  color: var(--accent);
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+}
+.door-hint {
+  color: var(--muted);
+}
+.door-flows caption {
+  caption-side: bottom;
+  text-align: left;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding-top: 0.4rem;
+}
+.door-flows tr.active td {
+  background: var(--code-bg);
+  color: var(--ok);
+  font-weight: 600;
+}
+.door-history {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 0;
+}
+.door-history span {
+  font-weight: 600;
+}
