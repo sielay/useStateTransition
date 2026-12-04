@@ -11,10 +11,6 @@ export enum EditorState {
 }
 
 export type StatesEditorCanEnter =
-  | EditorState.READY
-  | EditorState.OPEN
-  | EditorState.MODIFIED
-  | EditorState.CLOSED
-  | EditorState.SAVING;
+  EditorState.READY | EditorState.OPEN | EditorState.MODIFIED | EditorState.CLOSED | EditorState.SAVING;
 
 export type TestScenario = 'new' | 'load';

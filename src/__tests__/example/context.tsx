@@ -5,7 +5,10 @@ import { UseStateTransitionResult, Dispatch } from '../../types';
 
 const EditorContext = createContext<Omit<UseStateTransitionResult<EditorState>, 'dispatchFn'> | null>(null);
 
-export function EditorProvider({ children, scenario }: PropsWithChildren<{ scenario: TestScenario }>): JSX.Element {
+export function EditorProvider({
+  children,
+  scenario
+}: PropsWithChildren<{ scenario?: TestScenario }>): React.JSX.Element {
   const { state, dispatch, error } = useStateTransition<EditorState>({
     initial: EditorState.INIT,
     flows: [
@@ -66,7 +69,7 @@ export function EditorProvider({ children, scenario }: PropsWithChildren<{ scena
 export function useEditor(): Omit<UseStateTransitionResult<EditorState>, 'dispatchFn'> {
   const context = useContext(EditorContext);
   if (!context) {
-    throw new Error('useEditor hooks is attempting to be used out side of its provider');
+    throw new Error('useEditor is used outside of its provider');
   }
 
   return context;

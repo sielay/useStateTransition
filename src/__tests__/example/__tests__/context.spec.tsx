@@ -1,6 +1,5 @@
-import '@testing-library/jest-dom/extend-expect';
-import { fireEvent, render, waitFor } from '@testing-library/react';
-import { renderHook } from '@testing-library/react-hooks';
+import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/react';
+import { vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { EditorState } from '../types';
@@ -12,12 +11,14 @@ describe('context example', () => {
     expect(EditorProvider).toBeInstanceOf(Function);
   });
   it('throws without a context', () => {
-    const { result } = renderHook(useEditor);
-    expect(result.error).toBeTruthy();
+    // React logs the render error; keep the test output quiet.
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => renderHook(useEditor)).toThrow('outside of its provider');
+    consoleError.mockRestore();
   });
   it('start with a context', () => {
     const { result } = renderHook(useEditor, { wrapper: EditorProvider });
-    expect(result.error).toBeFalsy();
+    expect(result.current.state).toEqual(EditorState.INIT);
   });
 });
 
@@ -29,6 +30,7 @@ describe('Editor', () => {
       </EditorProvider>
     );
     const { queryByText, queryByTestId } = screen;
+    const user = userEvent.setup();
 
     expect(queryByText('Invalid')).not.toBeInTheDocument();
 
@@ -36,62 +38,68 @@ describe('Editor', () => {
     expect(queryByText('Load assets')).toBeInTheDocument();
 
     const loadAssets = queryByText('Load assets');
-    loadAssets && userEvent.click(loadAssets);
+    if (loadAssets) await user.click(loadAssets);
     expect(queryByText('Fill with defaults')).toBeInTheDocument();
     expect(queryByTestId('state')?.textContent).toEqual(EditorState.NEW);
 
     const fillWithDefaults = queryByText('Fill with defaults');
-    fillWithDefaults && userEvent.click(fillWithDefaults);
+    if (fillWithDefaults) await user.click(fillWithDefaults);
     expect(queryByText('Modify')).toBeInTheDocument();
     expect(queryByTestId('state')?.textContent).toEqual(EditorState.OPEN);
 
     const modify = queryByText('Modify');
-    modify && userEvent.click(modify);
+    if (modify) await user.click(modify);
     const revert = queryByText('Revert');
     expect(revert).toBeInTheDocument();
     expect(queryByText('Save')).toBeInTheDocument();
     expect(queryByTestId('modified')?.textContent).toEqual('true');
     expect(queryByTestId('state')?.textContent).toEqual(EditorState.MODIFIED);
 
-    revert && userEvent.click(revert);
+    if (revert) await user.click(revert);
     expect(revert).not.toBeInTheDocument();
     expect(queryByText('Modify')).toBeInTheDocument();
     expect(queryByTestId('state')?.textContent).toEqual(EditorState.OPEN);
 
     const modify2 = queryByText('Modify');
-    modify2 && userEvent.click(modify2);
+    if (modify2) await user.click(modify2);
     expect(queryByTestId('state')?.textContent).toEqual(EditorState.MODIFIED);
 
     // this should come from outside
-    fireEvent(window, new MessageEvent('message', { data: 'close' }));
+    act(() => {
+      fireEvent(window, new MessageEvent('message', { data: 'close' }));
+    });
     expect(queryByText('Cancel')).toBeInTheDocument();
     expect(queryByTestId('modified')?.textContent).toEqual('true');
     expect(queryByText('Save')).toBeInTheDocument();
     expect(queryByTestId('state')?.textContent).toEqual(EditorState.CLOSE);
 
     const cancel = queryByText('Cancel');
-    cancel && userEvent.click(cancel);
+    if (cancel) await user.click(cancel);
     expect(queryByText('Cancel')).not.toBeInTheDocument();
     expect(queryByText('Save')).toBeInTheDocument();
     expect(queryByTestId('state')?.textContent).toEqual(EditorState.MODIFIED);
     expect(queryByTestId('modified')?.textContent).toEqual('true');
 
     // this should come from outside
-    fireEvent(window, new MessageEvent('message', { data: 'close' }));
+    act(() => {
+      fireEvent(window, new MessageEvent('message', { data: 'close' }));
+    });
     const save = queryByText('Save');
-    save && userEvent.click(save);
+    if (save) await user.click(save);
 
-    await waitFor(() => expect(queryByTestId('modified')?.textContent).toEqual('false'));
-    expect(queryByTestId('state')).not.toBeInTheDocument();
+    // Saving resets `modified` and closes the editor in one render, so the
+    // provider replaces the editor before `modified` reads 'false'.
+    await waitFor(() => expect(queryByTestId('state')).not.toBeInTheDocument());
   });
 
-  it('supports new content lifecycle', async () => {
+  it('supports loaded content lifecycle', async () => {
     const screen = render(
       <EditorProvider scenario="load">
         <Editor />
       </EditorProvider>
     );
     const { queryByText, queryByTestId } = screen;
+    const user = userEvent.setup();
 
     expect(queryByText('Invalid')).not.toBeInTheDocument();
 
@@ -99,12 +107,12 @@ describe('Editor', () => {
     expect(queryByText('Load assets')).toBeInTheDocument();
 
     const loadAssets = queryByText('Load assets');
-    loadAssets && userEvent.click(loadAssets);
+    if (loadAssets) await user.click(loadAssets);
     expect(queryByText('Load from storage')).toBeInTheDocument();
     expect(queryByTestId('state')?.textContent).toEqual(EditorState.LOAD);
 
     const loadFromStorage = queryByText('Load from storage');
-    loadFromStorage && userEvent.click(loadFromStorage);
+    if (loadFromStorage) await user.click(loadFromStorage);
     expect(queryByText('Modify')).toBeInTheDocument();
     expect(queryByTestId('state')?.textContent).toEqual(EditorState.OPEN);
   });

@@ -1,4 +1,4 @@
-import { FC, useCallback, useState, ReactNode, useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useStateTransition } from '../../useStateTransition';
 import { TestScenario, EditorState, StatesEditorCanEnter } from './types';
 
