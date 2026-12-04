@@ -1,13 +1,23 @@
 {
   "name": "usestatetransition",
   "version": "0.4.0",
-  "description": "Other flavor of a state machine hook",
-  "author": "Łukasz Marek Sielski <lukaszsielski@gmail.com>",
+  "description": "A React hook for state machines that guard transitions, not states",
+  "author": "Lukasz Sielski (https://sielay.com)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sielay/useStateTransition.git"
   },
   "license": "MIT",
+  "funding": [
+    {
+      "type": "ko-fi",
+      "url": "https://ko-fi.com/K3E32BRVZQ"
+    },
+    {
+      "type": "individual",
+      "url": "https://sielay.com"
+    }
+  ],
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -70,7 +80,7 @@
   "bugs": {
     "url": "https://github.com/sielay/useStateTransition/issues"
   },
-  "homepage": "https://github.com/sielay/useStateTransition#readme",
+  "homepage": "https://sielay.github.io/useStateTransition/",
   "keywords": [
     "react",
     "state",
