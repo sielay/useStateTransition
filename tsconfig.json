@@ -12,8 +12,11 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["vitest/globals", "@testing-library/jest-dom/vitest"],
-    "noEmit": true
+    "types": ["vitest/globals", "@testing-library/jest-dom/vitest", "vite/client", "node"],
+    "noEmit": true,
+    "paths": {
+      "usestatetransition": ["./src/index.ts"]
+    }
   },
-  "include": ["src", "*.config.ts"]
+  "include": ["src", "site", "*.config.ts"]
 }
